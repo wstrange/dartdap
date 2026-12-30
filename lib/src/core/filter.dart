@@ -216,7 +216,7 @@ class SubstringFilter extends Filter {
       : _any = const [],
         super(Filter.TYPE_SUBSTRING) {
     // todo: We probaby need to properly escape special chars = and *
-    if (pattern.length <= 2 || !pattern.contains('*')) {
+    if (!pattern.contains('*')) {
       throw LdapUsageException('Invalid substring pattern: expecting attr=match: $pattern');
     }
 
