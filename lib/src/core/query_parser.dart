@@ -195,7 +195,7 @@ class QueryGrammarDefinition extends GrammarDefinition {
   Parser _any() => STAR() & (ref0(value) & STAR()).star();
 
   //  attr       = AttributeDescription from Section 4.1.5 of [1]
-  Parser attr() => pattern('a-zA-Z0-9.').plus();
+  Parser attr() => pattern('a-zA-Z0-9.;-').plus();
 
   // todo:
   //  matchingrule = MatchingRuleId from Section 4.1.9 of [1]
