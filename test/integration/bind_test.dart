@@ -36,8 +36,7 @@ FutureOr<void> doLdapOperation(LdapConnection ldap, DN testDN) async {
 
   // This search actually should not find any results, but that doesn't matter
 
-  var searchResults =
-      await ldap.search(testDN, filter, searchAttrs, sizeLimit: 100);
+  var searchResults = await ldap.search(testDN, filter, searchAttrs, sizeLimit: 100);
   var ldapResult = await searchResults.getLdapResult();
   print('bound = ${ldap.isBound}  ssl= ${ldap.isSSL} $ldapResult');
   await for (SearchEntry entry in searchResults.stream) {
@@ -307,6 +306,7 @@ void main() async {
         await bad.open();
         expect(false, isTrue);
       } on LdapSocketRefusedException catch (e) {
+        print('Expected connection error');
         expect(e.remoteServer, equals(normal.host));
         expect(e.remotePort, equals(6666));
         expect(e.localPort, isNotNull);
@@ -320,6 +320,7 @@ void main() async {
         await bad.open();
         expect(false, isTrue);
       } on LdapSocketRefusedException catch (e) {
+        print('Expected connection error');
         expect(e.remoteServer, equals(normal.host));
         expect(e.remotePort, equals(6666));
         expect(e.localPort, isNotNull);
@@ -363,12 +364,7 @@ void main() async {
     //----------------
 
     test('with bad credentialsfails', () async {
-      var ldap = LdapConnection(
-          bindDN: DN('uid=badDN'),
-          password: 'foo',
-          host: 'localhost',
-          ssl: false,
-          port: 1389);
+      var ldap = LdapConnection(bindDN: DN('uid=badDN'), password: 'foo', host: 'localhost', ssl: false, port: 1389);
 
       expect(ldap.isBound, isFalse);
       expect(ldap.state, equals(ConnectionState.closed));

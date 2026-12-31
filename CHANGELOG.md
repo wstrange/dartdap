@@ -1,4 +1,9 @@
 # Dartdap Change Log
+## 0.12.0
+
+- Refactor /move  integration tests
+- Remove ldap pool. It is not well tested and not clear it is needed.
+
 
 ## 0.11.5
 

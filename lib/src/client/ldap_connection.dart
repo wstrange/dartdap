@@ -36,7 +36,6 @@ import 'client.dart';
 /// outside the control of the application.  For example, disconnections occur
 /// when: the LDAP server times out the connection, the LDAP server is
 /// re-started, or network errors causes the connection to be dropped.
-/// See the [LdapConnectionPool] to handle dropped connections. etc.
 ///
 ///
 ///

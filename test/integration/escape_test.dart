@@ -4,7 +4,6 @@ library;
 import 'package:asn1lib/asn1lib.dart';
 import 'package:test/test.dart';
 import 'package:dartdap/dartdap.dart';
-import '../../example/pool.dart';
 import '../setup.dart';
 
 void main() async {
@@ -113,7 +112,7 @@ void main() async {
     result = await x.getLdapResult();
     expect(result.resultCode, equals(ResultCode.OK));
 
-    await printResults(x);
+    await printSearchResults(x);
   });
 
   test('search for role with escaped comma using equals', () async {

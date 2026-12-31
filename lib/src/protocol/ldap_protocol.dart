@@ -119,5 +119,3 @@ Logger loggerRecvAsn1 = Logger('ldap.recv.asn1');
 /// Logger for received bytes
 ///
 Logger loggerRecvBytes = Logger('ldap.recv.bytes');
-
-Logger loggerPool = Logger('ldap.pool');
