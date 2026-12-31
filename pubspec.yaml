@@ -1,5 +1,5 @@
 name: dartdap
-version: 0.11.4
+version: 0.11.5
 description: >
   LDAP v3 client library for Dart. Supports basic LDAP operations, add, delete, search, modify against
   any LDAP v3 compliant server.
@@ -8,7 +8,7 @@ environment:
   sdk: '>=3.0.0 <4.0.0'
 
 dependencies:
-  asn1lib: "^1.6.5"
+  asn1lib: "^1.6.11"
   logging: "^1.0.0"
   petitparser: ^7.0.2
   collection: "^1.18.0"

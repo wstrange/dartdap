@@ -1,4 +1,12 @@
 # Dartdap Change Log
+
+## 0.11.5
+
+- Fix #76. Allow for hyphens in attribute names in queries
+- Fix #75. Accept two-character substring filters such as a*
+- Update asn1lib dependency
+
+
 ## 0.11.4
 
 - update petitparser dependency

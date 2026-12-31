@@ -38,8 +38,7 @@ abstract class _PendingOp {
 // A pending operation that has multiple values returned via a
 // Stream. Used for SearchResults.
 class _StreamPendingOp extends _PendingOp {
-  final StreamController<SearchEntry> _controller =
-      StreamController<SearchEntry>();
+  final StreamController<SearchEntry> _controller = StreamController<SearchEntry>();
   late SearchResult _searchResult;
   SearchResult get searchResult => _searchResult;
 
@@ -61,8 +60,7 @@ class _StreamPendingOp extends _PendingOp {
 
       // SizeLimit Exceeded is not a true error. The partial
       // results from the server will be returned
-      if (op.ldapResult.resultCode != ResultCode.OK &&
-          op.ldapResult.resultCode != ResultCode.SIZE_LIMIT_EXCEEDED) {
+      if (op.ldapResult.resultCode != ResultCode.OK && op.ldapResult.resultCode != ResultCode.SIZE_LIMIT_EXCEEDED) {
         // Error result: convert to an exception class and add to controller
         _controller.addError(op.ldapResult.exceptionFromResultCode());
       }
@@ -162,8 +160,7 @@ class ConnectionManager {
   /// The actual TCP/IP connection is not established.
   ///
 
-  ConnectionManager(this._connection, {SecurityContext? tlsSecurityContext})
-      : _context = tlsSecurityContext;
+  ConnectionManager(this._connection, {SecurityContext? tlsSecurityContext}) : _context = tlsSecurityContext;
 
   //================================================================
   // Connecting
@@ -188,16 +185,12 @@ class ConnectionManager {
       if (isClosed()) {
         _socket = await (_connection.isSSL
             ? SecureSocket.connect(_connection.host, _connection.port,
-                onBadCertificate: _connection.badCertHandler,
-                context: _context,
-                timeout: _connectionTimeout)
-            : Socket.connect(_connection.host, _connection.port,
-                timeout: _connectionTimeout));
+                onBadCertificate: _connection.badCertHandler, context: _context, timeout: _connectionTimeout)
+            : Socket.connect(_connection.host, _connection.port, timeout: _connectionTimeout));
 
-        _socket.transform(createLdapTransformer()).listen(
-            (m) => _handleLDAPMessage(m),
-            onError: _ldapListenerOnError,
-            onDone: _ldapListenerOnDone);
+        _socket
+            .transform(createLdapTransformer())
+            .listen((m) => _handleLDAPMessage(m), onError: _ldapListenerOnError, onDone: _ldapListenerOnDone);
 
         _isClosed = false;
       }
@@ -210,8 +203,7 @@ class ConnectionManager {
       if (e.osError != null) {
         if (e.osError?.errorCode == 61) {
           // errorCode 61 = 'Connection refused'
-          throw LdapSocketRefusedException(
-              e, _connection.host, _connection.port);
+          throw LdapSocketRefusedException(e, _connection.host, _connection.port);
         }
         if (e.osError?.errorCode == 8) {
           // errorCode 8 = 'nodename nor server name provided, or not known'
@@ -233,8 +225,7 @@ class ConnectionManager {
   /// transformer on the socket.
 
   void _handleLDAPMessage(LDAPMessage m) {
-    loggerRecvLdap.finest(
-        'pending = $_pendingResponseMessages, outgoing = $_outgoingMessageQueue');
+    loggerRecvLdap.finest('pending = $_pendingResponseMessages, outgoing = $_outgoingMessageQueue');
     // call response handler to figure out what kind of response
     // the message contains.
     var rop = ResponseHandler.handleResponse(m);
@@ -243,8 +234,7 @@ class ConnectionManager {
     // handle this case
 
     if (rop is ExtendedResponse) {
-      loggerRecvLdap.fine(
-          'Got extended response ${rop.responseName} code=${rop.ldapResult.resultCode}');
+      loggerRecvLdap.fine('Got extended response ${rop.responseName} code=${rop.ldapResult.resultCode}');
     }
 
     var pendingOp = _pendingResponseMessages[m.messageId];
@@ -253,8 +243,7 @@ class ConnectionManager {
     // malformed LDAP. What should we do??
     // On disconnect / shutdown server seems to send messageId = 0, 0x78 EXTENDED_RESPONSE
     if (pendingOp == null) {
-      var msg =
-          'Server sent an unexpected message id = ${m.messageId} opCode=0x${m.protocolTag.toRadixString(16)}';
+      var msg = 'Server sent an unexpected message id = ${m.messageId} opCode=0x${m.protocolTag.toRadixString(16)}';
       loggerRecvLdap.severe(msg);
       //throw LdapParseException(msg);
       return;
@@ -271,7 +260,7 @@ class ConnectionManager {
   //----------------------------------------------------------------
   /// The onError callback for the listener for LDAP messages.
 
-  void _ldapListenerOnError(error, StackTrace stacktrace) {
+  void _ldapListenerOnError(Object error, StackTrace stacktrace) {
     loggerConnection.finer('listen: onError', error, stacktrace);
 
     if (error is SocketException) {
@@ -281,8 +270,7 @@ class ConnectionManager {
       if (error.osError != null) {
         if (error.osError?.errorCode == 61) {
           // errorCode 61 = 'Connection refused'
-          throw LdapSocketRefusedException(
-              error, _connection.host, _connection.port);
+          throw LdapSocketRefusedException(error, _connection.host, _connection.port);
         } else if (error.osError?.errorCode == 8) {
           // errorCode 8 = 'nodename nor server name provided, or not known'
           throw LdapSocketServerNotFoundException(error, _connection.host);
@@ -318,8 +306,7 @@ class ConnectionManager {
 
   SearchResult processSearch(SearchRequest rop, List<Control> controls) {
     if (isClosed()) {
-      throw LdapUsageException(
-          'Connection is closed - cant process search result');
+      throw LdapUsageException('Connection is closed - cant process search result');
     }
 
     var m = LDAPMessage(++_nextMessageId, rop, controls);
@@ -367,15 +354,13 @@ class ConnectionManager {
   /// Note that BIND is synchronous (as per LDAP spec) - so if there is a pending BIND
   /// we must wait to send more messages until the BIND response comes back from the
   /// server
-  bool _messagesToSend() =>
-      (_outgoingMessageQueue.isNotEmpty) && (_bindPending == false);
+  bool _messagesToSend() => (_outgoingMessageQueue.isNotEmpty) && (_bindPending == false);
 
   //----------------------------------------------------------------
   // Send a single message to the server. Add the operation to
   // the pending response queue.
   void _sendMessage(_PendingOp op) {
-    loggerSendLdap
-        .fine('[${op.message.messageId}] Sending LDAP message: ${op.message}');
+    loggerSendLdap.fine('[${op.message.messageId}] Sending LDAP message: ${op.message}');
 
     sendLdapBytes(op.message);
     _pendingResponseMessages[op.message.messageId] = op;
