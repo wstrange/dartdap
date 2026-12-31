@@ -1,0 +1,59 @@
+name: Integration Tests
+
+on:
+  push:
+    branches: [ master, main ]
+  pull_request:
+    branches: [ master, main ]
+  workflow_dispatch:
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: Install dependencies
+        run: dart pub get
+
+      - name: Start OpenLDAP container
+        run: |
+          docker run -d \
+            --name dartdap-openldap \
+            -p 1389:389 \
+            -p 1636:636 \
+            -e LDAP_ORGANISATION="Example" \
+            -e LDAP_ROOT="dc=example,dc=com" \
+            -e LDAP_ADMIN_PASSWORD="password" \
+            -v "${{ github.workspace }}/test/etc/certs:/certs:ro" \
+            -v "${{ github.workspace }}/test/etc/init-tls.sh:/docker-entrypoint-initdb.d/01-tls.sh:ro" \
+            ghcr.io/kubelauncher/openldap:latest \
+            slapd -h "ldap://0.0.0.0:389/ ldaps://0.0.0.0:636/"
+
+      - name: Wait for OpenLDAP to be ready
+        run: |
+          for i in $(seq 1 30); do
+            if docker exec dartdap-openldap ldapsearch -x -H ldap://localhost:389 \
+              -b "dc=example,dc=com" -D "cn=admin,dc=example,dc=com" -w "password" >/dev/null 2>&1; then
+              echo "OpenLDAP is ready"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Timed out waiting for OpenLDAP"
+          docker logs dartdap-openldap || true
+          exit 1
+
+      - name: Run unit tests
+        run: dart test -t unit
+
+      - name: Run integration tests
+        run: dart test -t integration --run-skipped -j 1
+
+      - name: Stop OpenLDAP container
+        if: always()
+        run: docker rm -f dartdap-openldap || true

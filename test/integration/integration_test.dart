@@ -2,9 +2,12 @@
 //
 //----------------------------------------------------------------
 
+@Tags(['integration'])
+library;
+
 import 'package:dartdap/dartdap.dart';
 import 'package:test/test.dart';
-import 'setup.dart';
+import '../setup.dart';
 
 //----------------------------------------------------------------
 

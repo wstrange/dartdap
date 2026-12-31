@@ -1,8 +1,11 @@
+@Tags(['integration'])
+library;
+
 import 'package:asn1lib/asn1lib.dart';
 import 'package:test/test.dart';
 import 'package:dartdap/dartdap.dart';
-import '../example/pool.dart';
-import 'setup.dart';
+import '../../example/pool.dart';
+import '../setup.dart';
 
 void main() async {
   late LdapConnection ldap;

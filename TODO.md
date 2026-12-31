@@ -2,6 +2,11 @@
 
 Notes on things to improve, etc.
 
+## Testing
+
+* Need a strategy to perform integration testing against a real LDAP server (OpenLDAP?)
+
+
 ## Misc
 
 * Paged search

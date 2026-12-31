@@ -1,6 +1,9 @@
+@Tags(['integration'])
+library;
+
 import 'package:test/test.dart';
 import 'package:dartdap/dartdap.dart';
-import 'setup.dart';
+import '../setup.dart';
 
 // Connection Pool tests
 // Note that to test reconnection the server must be manually stopped/started

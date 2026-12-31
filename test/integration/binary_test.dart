@@ -1,9 +1,12 @@
+@Tags(['integration'])
+library;
+
 import 'dart:convert';
 import 'dart:io';
 import 'package:asn1lib/asn1lib.dart';
 import 'package:dartdap/dartdap.dart';
 import 'package:test/test.dart';
-import 'setup.dart';
+import '../setup.dart';
 
 void main() {
   late LdapConnection ldap;

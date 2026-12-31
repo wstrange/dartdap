@@ -2,13 +2,16 @@
 //
 //----------------------------------------------------------------
 
+@Tags(['integration'])
+library;
+
 import 'dart:async';
 import 'dart:io';
 
 import 'package:dartdap/dartdap.dart';
 import 'package:test/test.dart';
 
-import 'setup.dart';
+import '../setup.dart';
 
 /// Not all ldap servers allow anonymous search
 ///

@@ -4,4 +4,5 @@
 
 tags:
   unit: {}
-  integration: {}
+  integration:
+    skip: "Integration tests require a running LDAP server (run with --run-skipped)"

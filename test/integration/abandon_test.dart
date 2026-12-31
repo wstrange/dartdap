@@ -2,10 +2,13 @@
 //
 //----------------------------------------------------------------
 
+@Tags(['integration'])
+library;
+
 import 'dart:async';
 import 'package:test/test.dart';
 import 'package:dartdap/dartdap.dart';
-import 'setup.dart';
+import '../setup.dart';
 
 void main() {
   late LdapConnection ldap;

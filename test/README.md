@@ -1,21 +1,40 @@
 # Testing dartdap
 
+## Directory layout
+
+- `test/unit/` — Unit tests that do not require a running LDAP server (tagged `unit`).
+- `test/integration/` — Integration tests that connect to an LDAP server (tagged `integration`).
+
 ## Running tests
 
-To run all the tests:
+To run unit tests (integration tests are skipped by default):
 
     `dart test`
 
 To run tests from a particular test file, specifying the path to the
 test file:
 
-    `dart test test/util_test.dart`
+    `dart test test/unit/dn_test.dart`
 
-## Running specific tests using tags
+## Running specific tests using tags or directories
 
-You can run unit tests that do not require a running LDAP server using:
+You can run only unit tests using:
 
-`dart test -t unit`
+```bash
+dart test -t unit
+# or
+dart test test/unit
+```
+
+To run integration tests against a running LDAP server:
+
+```bash
+dart test -t integration --run-skipped -j 1
+# or
+dart test --run-skipped -j 1 test/integration
+```
+
+(`-j 1` runs integration test suites sequentially so they do not conflict on shared directory entries.)
 
 For more comprehensive testing, an LDAP server is required.
 
@@ -27,8 +46,13 @@ server instance using Docker is the simplest way to execute the test suite.
 Run the command:
 
 ```bash
-cd test/etc
-./openldap.sh
+./test/etc/openldap.sh start
+```
+
+When finished, stop and remove the container with:
+
+```bash
+./test/etc/openldap.sh stop
 ```
 
 The sample server supports both LDAP (1389) and LDAPS (1636). The server uses a dummy certificate, so
@@ -43,11 +67,17 @@ If for some reason you want to test against an alternative LDAP server, edit the
 
 ## Adding tests
 
-If  your test does not require a running LDAP server (i.e. it is a unit test), add this to the top of your
-test file:
+Place unit tests in `test/unit/` with the `unit` tag at the top of the file:
 
 ```dart
 @Tags(['unit'])
+library;
+```
+
+Place integration tests that connect to an LDAP server in `test/integration/` with the `integration` tag:
+
+```dart
+@Tags(['integration'])
 library;
 ```
 

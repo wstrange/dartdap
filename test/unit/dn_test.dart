@@ -1,3 +1,6 @@
+@Tags(['unit'])
+library;
+
 import 'package:dartdap/dartdap.dart';
 import 'package:test/test.dart';
 
